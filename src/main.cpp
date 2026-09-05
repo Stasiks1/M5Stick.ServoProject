@@ -22,6 +22,9 @@ void loop() {
 
 if (Serial2.available() > 0) {
     liveDistance = Serial2.read();
+    M5.Lcd.fillCircle(225, 12, 4, GREEN);
+} else {
+    M5.Lcd.fillCircle(225, 12, 4, BLACK);
 }
 if (liveDistance > 0 && liveDistance < 15) {
   M5.Lcd.fillScreen(BLACK);
