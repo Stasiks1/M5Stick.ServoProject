@@ -4,21 +4,21 @@ float accX, accY, accZ;
 
 int LastAngle = 90;
 
+int liveDistance = 100;
+
 void setup() {
   M5.begin();
   M5.IMU.Init();
-  Serial2.begin(9600, SERIAL_8N1, -1, 26);
   M5.Lcd.setRotation(3);
   M5.Lcd.fillScreen(BLACK);
   M5.Lcd.setTextColor(GREEN, BLACK);
   M5.Lcd.setTextSize(2);
   M5.Lcd.setCursor(10,10);
   M5.Lcd.print("Hello, User!");
-  Serial2.begin(9600, SERIAL_8N1, 36, 26);
+  Serial2.begin(9600, SERIAL_8N1, 0, 26);
 }
 
 void loop() {
-  int liveDistance = 0;
 
 if (Serial2.available() > 0) {
     liveDistance = Serial2.read();
@@ -44,14 +44,13 @@ else if(liveDistance >= 40) {
   M5.Lcd.setCursor(10,40);
   M5.Lcd.setTextColor(GREEN, BLACK);
   M5.Lcd.setTextSize(2);
-  M5.Lcd.printf("CLEAR");
+  M5.Lcd.printf("CLEAR, Distance: %d cm", liveDistance);
   delay(30);
 }
   M5.IMU.getAccelData(&accX, &accY, &accZ);
   accX = accX * 100;
   int angle = map(accX, -50, 50, 45, 135);
   angle = constrain(angle, 45, 135);
-  Serial2.write(angle);
   delay(30);
   M5.update();
   if (abs(angle - LastAngle) > 3) {
