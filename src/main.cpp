@@ -6,6 +6,8 @@ int LastAngle = 90;
 
 int liveDistance = 100;
 
+unsigned long lastBeepTime = 0;
+
 void setup() {
   M5.begin();
   M5.IMU.Init();
@@ -19,6 +21,8 @@ void setup() {
 }
 
 void loop() {
+  M5.Beep.update();
+  int beepInterval = 0;
 
 if (Serial2.available() > 0) {
     liveDistance = Serial2.read();
@@ -27,6 +31,7 @@ if (Serial2.available() > 0) {
     M5.Lcd.fillCircle(225, 12, 4, BLACK);
 }
 if (liveDistance > 0 && liveDistance < 15) {
+  beepInterval = 80;
   M5.Lcd.fillScreen(BLACK);
   M5.Lcd.setCursor(10, 40);
   M5.Lcd.setTextColor(RED, BLACK);
@@ -41,6 +46,7 @@ else if (liveDistance >= 15 && liveDistance < 40) {
   M5.Lcd.setTextSize(2);
   M5.Lcd.printf("CAUTION!, Distance: %d cm", liveDistance);
   delay(30);
+  beepInterval = 400;
 }
 else if(liveDistance >= 40) {
   M5.Lcd.fillScreen(BLACK);
@@ -49,6 +55,11 @@ else if(liveDistance >= 40) {
   M5.Lcd.setTextSize(2);
   M5.Lcd.printf("CLEAR, Distance: %d cm", liveDistance);
   delay(30);
+  beepInterval = 0;
+}
+if (beepInterval > 0 && (millis() - lastBeepTime >= beepInterval)) {
+    lastBeepTime = millis();
+    M5.Beep.tone(3500, 40);
 }
   M5.IMU.getAccelData(&accX, &accY, &accZ);
   accX = accX * 100;
